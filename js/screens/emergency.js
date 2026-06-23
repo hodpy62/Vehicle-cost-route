@@ -8,12 +8,12 @@ import { html, raw, icons, escapeHtml, pad, toast } from '../ui.js';
 import { state } from '../state.js';
 
 const DELAY_SECONDS = 10 * 60;
-let remaining = DELAY_SECONDS;
+let endAt = 0;       // wall-clock timestamp the delay finishes
+let announced = false;
 let handle = null;
 
 function render(ctx) {
   const profile = state.getData().profile;
-  remaining = DELAY_SECONDS;
 
   return html`
     <div class="screen emergency-screen">
@@ -65,12 +65,15 @@ function startCountdown(ctx) {
   stopCountdown();
   const el = ctx.root.querySelector('[data-count]');
   const breath = ctx.root.querySelector('[data-breath]');
-  // Sync breathing word loosely to the 11s CSS breathe cycle.
-  let phaseStart = Date.now();
-  handle = setInterval(() => {
-    remaining = Math.max(0, remaining - 1);
+  // Wall-clock based so the delay stays accurate if the phone is locked or
+  // the tab is backgrounded (setInterval throttles, but the end time doesn't).
+  const phaseStart = Date.now();
+  endAt = phaseStart + DELAY_SECONDS * 1000;
+  announced = false;
+
+  const update = () => {
+    const remaining = Math.max(0, Math.round((endAt - Date.now()) / 1000));
     const m = Math.floor(remaining / 60), s = remaining % 60;
-    if (el) el.textContent = `${pad(m)}:${pad(s)}`;
 
     if (breath) {
       const t = (Date.now() - phaseStart) / 1000 % 11;
@@ -78,15 +81,35 @@ function startCountdown(ctx) {
     }
 
     if (remaining === 0) {
-      stopCountdown();
       if (el) el.textContent = 'Done';
-      toast('You made it through the delay. The peak has passed.');
+      stopCountdown();
+      if (!announced) {
+        announced = true;
+        toast('You made it through the delay. The peak has passed.');
+      }
+      return;
     }
-  }, 1000);
+    if (el) el.textContent = `${pad(m)}:${pad(s)}`;
+  };
+
+  update();
+  handle = setInterval(update, 1000);
+  // Re-sync the instant the user returns to the tab.
+  document.addEventListener('visibilitychange', onVisible);
+}
+
+function onVisible() {
+  if (!document.hidden && handle) {
+    // A throttled interval may be stale; force an immediate refresh.
+    const el = document.querySelector('[data-count]');
+    const remaining = Math.max(0, Math.round((endAt - Date.now()) / 1000));
+    if (remaining === 0 && el) el.textContent = 'Done';
+  }
 }
 
 function stopCountdown() {
   if (handle) { clearInterval(handle); handle = null; }
+  document.removeEventListener('visibilitychange', onVisible);
 }
 
 function mount(ctx) {
