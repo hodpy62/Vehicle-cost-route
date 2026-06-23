@@ -16,9 +16,12 @@ function timerHero(profile, stats) {
       <span class="t-val" data-unit="${lab}">${isPad ? pad(val) : val}</span>
       <span class="t-lab">${lab}</span>
     </div>`;
+  const status = stats.isNewRecord
+    ? 'Your longest run yet — keep protecting it.'
+    : 'Every second here is one you chose differently.';
   return html`
     <div class="hero">
-      <div class="label">Current run · clean from ${escapeHtml(profile.behaviourName)}</div>
+      <div class="label">Current run · free from <b>${escapeHtml(profile.behaviourName)}</b></div>
       <div class="timer">
         ${raw(unit(b.days, 'days', false))}
         <span class="t-sep">:</span>
@@ -28,21 +31,27 @@ function timerHero(profile, stats) {
         <span class="t-sep">:</span>
         ${raw(unit(b.seconds, 'secs', true))}
       </div>
-      <div class="since">${stats.isNewRecord ? '🏆 This is your longest run yet — keep protecting it.' : 'Every second here is a second you chose differently.'}</div>
+      <div class="since">${stats.isNewRecord ? '★ ' : ''}${status}</div>
     </div>`;
 }
 
 function recoveryCard(stats) {
-  const R = 42, C = 2 * Math.PI * R;
+  const R = 46, C = 2 * Math.PI * R;
   const offset = C * (1 - stats.recoveryPercentage / 100);
   return html`
-    <div class="card">
+    <div class="card card-feature">
       <div class="card-title">Recovery percentage</div>
       <div class="recovery">
         <div class="ring">
-          <svg viewBox="0 0 96 96">
-            <circle class="track" cx="48" cy="48" r="${R}" fill="none" stroke-width="8"/>
-            <circle class="fill" cx="48" cy="48" r="${R}" fill="none" stroke-width="8"
+          <svg viewBox="0 0 104 104">
+            <defs>
+              <linearGradient id="recoveryGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#7ee0cf"/>
+                <stop offset="100%" stop-color="#36a895"/>
+              </linearGradient>
+            </defs>
+            <circle class="track" cx="52" cy="52" r="${R}" fill="none" stroke-width="9"/>
+            <circle class="fill" cx="52" cy="52" r="${R}" fill="none" stroke-width="9"
               stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}"/>
           </svg>
           <div class="pct">${stats.recoveryPercentage}%</div>
@@ -53,7 +62,7 @@ function recoveryCard(stats) {
           <div class="line"><span class="muted">Days tracked</span><span class="v">${stats.totalTrackedDays}</span></div>
         </div>
       </div>
-      <p class="dim" style="font-size:0.78rem; margin-top:12px">A single hard day never erases the rest. This is your overall picture.</p>
+      <p class="fineprint">A single hard day never erases the rest. This is your whole journey, measured fairly.</p>
     </div>`;
 }
 
@@ -81,14 +90,19 @@ function recentTriggers() {
   const topChips = stats.mostCommonTriggers.slice(0, 4)
     .map((t) => `<span class="chip-stat">${escapeHtml(t.trigger)} · ${t.count}</span>`).join('');
 
+  const tier = (n) => (n <= 3 ? 'low' : n <= 6 ? 'mid' : 'high');
+
   let listHtml;
   if (cravings.length === 0) {
-    listHtml = `<div class="empty">No cravings logged yet. Logging one — even after the fact — turns a urge into useful data.</div>`;
+    listHtml = `<div class="empty">
+      <span class="empty-ico">${icons.craving}</span>
+      <span><strong>No cravings logged yet</strong>Logging one — even after it passes — turns an urge into useful data.</span>
+    </div>`;
   } else {
     listHtml = `<div class="trigger-list">${cravings.map((c) => `
       <div class="trigger-row">
         <div class="meta">
-          <span class="intensity-pill">${c.intensity}/10</span>
+          <span class="intensity-pill ${tier(c.intensity)}">${c.intensity}/10</span>
           <div style="min-width:0">
             <div class="tname">${escapeHtml(c.trigger)}</div>
             ${c.note ? `<div class="tnote">${escapeHtml(c.note)}</div>` : ''}
@@ -127,12 +141,18 @@ function render() {
       ${raw(timerHero(profile, stats))}
 
       <div class="stack section-gap">
+        <div class="section-label">Your progress</div>
         ${raw(statCards(stats))}
         ${raw(recoveryCard(stats))}
 
-        <button class="btn btn-emergency" data-emergency>
+        <div class="section-label">In the moment</div>
+        <button class="btn-emergency" data-emergency aria-label="I'm struggling right now — open emergency mode">
           <span class="pulse"></span>
-          ${raw(icons.lifebuoy)} I'm struggling right now
+          <span class="em-ico">${raw(icons.lifebuoy)}</span>
+          <span class="em-text">
+            <span class="em-title">I'm struggling right now</span>
+            <span class="em-sub">Open a calm space to ride out the urge</span>
+          </span>
         </button>
 
         <div class="btn-row">
@@ -140,6 +160,7 @@ function render() {
           <button class="btn btn-soft" data-relapse>${raw(icons.relapse)} Log relapse</button>
         </div>
 
+        <div class="section-label">Patterns</div>
         ${raw(recentTriggers())}
 
         <p class="identity-note">You are building evidence that change is possible — entry by entry.</p>

@@ -32,16 +32,17 @@ function render(ctx) {
         </div>
 
         <div class="field">
-          <label for="intensity">How strong is it? <span class="dim">(1 = faint, 10 = overwhelming)</span></label>
+          <label for="intensity">How strong is it?</label>
           <div class="slider-wrap">
             <input type="range" id="intensity" min="1" max="10" value="5" data-intensity />
             <output data-intensity-out>5</output>
           </div>
+          <div class="slider-scale"><span>1 · faint</span><span>10 · overwhelming</span></div>
         </div>
 
         <div class="field">
-          <label for="note">Note <span class="dim">(optional)</span></label>
-          <textarea id="note" data-note placeholder="Where are you, who's around, what's the urge attached to?"></textarea>
+          <label for="note">Note <span class="opt">(optional)</span></label>
+          <textarea id="note" data-note placeholder="Where are you, who's around, what's the urge tied to?"></textarea>
         </div>
 
         <button class="btn btn-primary" data-save>${raw(icons.check)} Save craving</button>

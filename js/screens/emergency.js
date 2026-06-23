@@ -31,11 +31,11 @@ function render(ctx) {
           <div class="a serif">${escapeHtml(profile.reasonForQuitting)}</div>
         </div>
 
-        <div class="card">
+        <div class="card card-feature">
           <div class="card-title">Urge delay · ride it out</div>
           <div class="em-timer">
             <div class="count" data-count>${pad(10)}:${pad(0)}</div>
-            <div class="cap">Don't decide anything yet. Just let these minutes pass.</div>
+            <div class="cap">Decide nothing yet. Just let these minutes pass.</div>
           </div>
         </div>
 
@@ -47,8 +47,9 @@ function render(ctx) {
           </div>
         </div>
 
-        <div class="card" style="text-align:center">
-          <p class="muted" style="font-size:0.92rem">Notice five things you can see, four you can hear, and the feeling of your feet on the ground. You are here, and you are safe.</p>
+        <div class="card ground-card">
+          <div class="card-title">Grounding</div>
+          <p>Name five things you can see, four you can hear, and feel your feet on the ground. You are here, and you are safe.</p>
         </div>
 
         <button class="btn btn-primary" data-through>${raw(icons.check)} I got through it</button>

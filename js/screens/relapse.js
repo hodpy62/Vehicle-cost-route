@@ -23,34 +23,34 @@ function render(ctx) {
         <button class="back-btn" data-back aria-label="Back">${raw(icons.back)}</button>
         <div>
           <h2 class="serif">Log a relapse</h2>
-          <div class="sub">No blame here. We're gathering information.</div>
+          <div class="sub">No blame — we're just gathering information.</div>
         </div>
       </div>
 
-      <div class="support-panel" style="margin-bottom:16px">
+      <div class="support-panel" style="margin-bottom:var(--sp-4)">
         <div class="headline">This is a moment, not the whole story.</div>
-        <p>Your personal best, successful days, and recovery percentage are all kept. Answer what you can — even a few words help you spot the pattern next time.</p>
+        <p>Your personal best, successful days, and recovery percentage are all kept. Answer only what you can — even a few words help you spot the pattern next time.</p>
       </div>
 
       <div class="stack">
         <div class="field">
-          <label>What triggered it?</label>
+          <label>What triggered it? <span class="opt">(if you know)</span></label>
           <div class="options">${raw(chips)}</div>
         </div>
         <div class="field">
-          <label for="r-where">Where were you?</label>
+          <label for="r-where">Where were you? <span class="opt">(optional)</span></label>
           <input type="text" id="r-where" data-where placeholder="e.g. at home, at a bar, in the car" />
         </div>
         <div class="field">
-          <label for="r-feel">What were you feeling?</label>
+          <label for="r-feel">What were you feeling? <span class="opt">(optional)</span></label>
           <input type="text" id="r-feel" data-feel placeholder="e.g. anxious, lonely, celebrating, exhausted" />
         </div>
         <div class="field">
-          <label for="r-what">What happened?</label>
+          <label for="r-what">What happened? <span class="opt">(optional)</span></label>
           <textarea id="r-what" data-what placeholder="Tell the story plainly. What led up to it?"></textarea>
         </div>
         <div class="field">
-          <label for="r-lesson">What could help next time?</label>
+          <label for="r-lesson">What could help next time? <span class="opt">(optional)</span></label>
           <textarea id="r-lesson" data-lesson placeholder="One small thing you could try when this trigger returns."></textarea>
         </div>
 
